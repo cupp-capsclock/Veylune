@@ -1,4 +1,4 @@
-package com.veylune.music.feature.about
+package com.auvalys.music.feature.about
 
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +25,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.view.Surface
 import android.view.TextureView
+import androidx.compose.foundation.Canvas as ComposeCanvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -69,20 +70,22 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.veylune.music.BuildConfig
-import com.veylune.music.R
-import com.veylune.music.core.feature.Features
-import com.veylune.music.core.feature.SettingsScope
-import com.veylune.music.feature.appearance.PageColumn
-import com.veylune.music.ui.components.PillButton
-import com.veylune.music.ui.components.Toasts
-import com.veylune.music.ui.findActivity
-import com.veylune.music.ui.icons.AuIcons
-import com.veylune.music.ui.nav.Route
-import com.veylune.music.ui.settings.ActionRow
-import com.veylune.music.ui.settings.ChevronTrailing
-import com.veylune.music.ui.settings.SettingsSection
-import com.veylune.music.ui.theme.Au
+import com.auvalys.music.BuildConfig
+import com.auvalys.music.R
+import com.auvalys.music.core.feature.Features
+import com.auvalys.music.core.feature.SettingsScope
+import com.auvalys.music.feature.appearance.PageColumn
+import com.auvalys.music.ui.components.PillButton
+import com.auvalys.music.ui.components.Toasts
+import com.auvalys.music.ui.components.AuvalysMark
+import com.auvalys.music.ui.components.drawAuvalysMark
+import com.auvalys.music.ui.findActivity
+import com.auvalys.music.ui.icons.AuIcons
+import com.auvalys.music.ui.nav.Route
+import com.auvalys.music.ui.settings.ActionRow
+import com.auvalys.music.ui.settings.ChevronTrailing
+import com.auvalys.music.ui.settings.SettingsSection
+import com.auvalys.music.ui.theme.Au
 import java.io.File
 
 /**
@@ -90,8 +93,8 @@ import java.io.File
  * row for the open-source licences.
  */
 internal object AboutPage {
-    private const val TIKTOK = "https://www.tiktok.com/@theonlyonecalledcup?_r=1&_t=ZS-9CAT3q35OzO"
-    private val TIKTOK_PACKAGES = listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill")
+    private const val TELEGRAM = "https://t.me/ryuzinetshh"
+    private const val TIKTOK = "https://www.tiktok.com/@dappxml29"
 
     @Composable
     fun Content(scope: SettingsScope) {
@@ -99,33 +102,34 @@ internal object AboutPage {
         val c = Au.colors
         var support by remember { mutableStateOf(false) }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = scope.screen.bottomPadding.calculateBottomPadding())) {
-            com.veylune.music.ui.settings.SettingsHeaderFirst()
-            // header card: the bare 64 dp Veylune mark (white on dark, dark ink on light), "Veylune" at the page-title size, "<version>  ·  universal" (16 dp under
+            com.auvalys.music.ui.settings.SettingsHeaderFirst()
+            // header card: the bare 64 dp mark (white on dark, dark ink on light), "Auvalys Music" at the page-title size, "<version>  ·  universal" (16 dp under
             // the bar, as measured on the old page)
             Row(
-                Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).fillMaxWidth().clip(com.veylune.music.ui.settings.SettingsCardShape).background(c.surface).padding(20.dp),
+                Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).fillMaxWidth().clip(com.auvalys.music.ui.settings.SettingsCardShape).background(c.surface).padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(painterResource(R.drawable.veylune_mark), null, tint = c.text, modifier = Modifier.size(64.dp))
+                ComposeCanvas(Modifier.size(64.dp)) { drawAuvalysMark(AuvalysMark.forPage(c.dark)) }
                 Spacer(Modifier.width(16.dp))
                 Column {
-                    Text("Veylune", style = Au.type.display.copy(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold), color = c.text)
+                    Text("Auvalys Music", style = Au.type.display.copy(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold), color = c.text)
                     Text(
                         stringResource(R.string.look_version_line, BuildConfig.VERSION_NAME) + if (BuildConfig.DEBUG) "  \u00B7  debug" else "",
-                        style = com.veylune.music.ui.settings.rowSubStyle(),
+                        style = com.auvalys.music.ui.settings.rowSubStyle(),
                         color = c.muted,
                     )
                 }
             }
             Spacer(Modifier.height(12.dp))
             Box(Modifier.padding(horizontal = 16.dp)) {
-                com.veylune.music.ui.settings.SettingsCard { com.veylune.music.feature.update.UpdateFeature.CheckRow(scope.highlight) }
+                com.auvalys.music.ui.settings.SettingsCard { com.auvalys.music.feature.update.UpdateFeature.CheckRow(scope.highlight) }
             }
             Spacer(Modifier.height(24.dp))
             DeveloperBanner()
             Spacer(Modifier.height(4.dp))
             SettingsSection(stringResource(R.string.look_social), top = 0.dp) {
-                com.veylune.music.ui.settings.SettingsRow(stringResource(R.string.look_tiktok), icon = BrandIcons.TikTok, value = "@theonlyonecalledcup", onClick = { openTikTok(context) })
+                com.auvalys.music.ui.settings.SettingsRow(stringResource(R.string.look_telegram), icon = BrandIcons.Telegram, value = "@ryuzinetshh", onClick = { openUrl(context, TELEGRAM) })
+                com.auvalys.music.ui.settings.SettingsRow(stringResource(R.string.look_tiktok), icon = BrandIcons.TikTok, value = "@dappxml29", onClick = { openUrl(context, TIKTOK) })
             }
             Spacer(Modifier.height(20.dp))
             // support: a full-width 60 dp ink button, fully round in Kaca, 8 dp corners in Datar
@@ -144,33 +148,34 @@ internal object AboutPage {
             }
             // the open-source licences (docs/LICENCES-AUDIT.md): one quiet row under everything else
             SettingsSection(null) {
-                com.veylune.music.ui.settings.SettingsRow(stringResource(R.string.look_licences), onClick = { scope.screen.open(Route.Settings(AboutFeature.LICENCES_PAGE)) })
+                com.auvalys.music.ui.settings.SettingsRow(stringResource(R.string.look_licences), onClick = { scope.screen.open(Route.Settings(AboutFeature.LICENCES_PAGE)) })
             }
             Spacer(Modifier.height(48.dp))
         }
         if (support) SupportDialog { support = false }
     }
 
-    /** ACTION_VIEW on the profile URI: the TikTok app first (if installed), otherwise whatever opens the link (the browser). Never throws. */
-    private fun openTikTok(context: Context) {
-        val uri = Uri.parse(TIKTOK)
-        val inApp = TIKTOK_PACKAGES.any { pkg ->
-            runCatching {
-                context.startActivity(Intent(Intent.ACTION_VIEW, uri).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.isSuccess
-        }
-        if (inApp) return
-        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    private fun openUrl(context: Context, url: String) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             .onFailure { Toasts.show(context.getString(R.string.look_open_failed)) }
     }
 }
 
-/** The TikTok mark, drawn as a one-colour glyph (it takes the row's ink colour). */
+/** The Telegram and TikTok marks, drawn as one-colour glyphs (they take the row's ink colour). */
 private object BrandIcons {
     private fun glyph(name: String, d: String): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
             .addPath(addPathNodes(d), pathFillType = PathFillType.EvenOdd, fill = SolidColor(Color.Black))
             .build()
+
+    /** A disc with the paper plane cut out. */
+    val Telegram: ImageVector by lazy {
+        glyph(
+            "telegram",
+            "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20Z" +
+                "M5.6 11.7L16.9 7.3c0.55-0.2 1.0 0.15 0.85 0.9l-1.95 9.2c-0.15 0.65-0.55 0.8-1.1 0.5l-3-2.2-1.45 1.4c-0.15 0.15-0.3 0.3-0.6 0.3l0.2-3.1 5.7-5.15c0.25-0.2-0.05-0.35-0.4-0.15l-7.05 4.45-3.05-0.95c-0.65-0.2-0.65-0.65 0.15-0.95Z",
+        )
+    }
 
     /** The TikTok note. */
     val TikTok: ImageVector by lazy {
@@ -183,7 +188,7 @@ private object BrandIcons {
 
 /**
  * The developer banner: the bundled video loops muted and fill-cropped (never takes audio focus, pauses with the app),
- * fading into the page colour; the name (no caption) bottom-left, the avatar with a ring bottom-right.
+ * fading into the page colour; the name bottom-left, the avatar with a ring bottom-right.
  */
 @Composable
 private fun DeveloperBanner() {
@@ -192,7 +197,8 @@ private fun DeveloperBanner() {
         LoopingVideo(R.raw.dev_banner, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.38f to Color.Transparent, 0.72f to c.background.copy(alpha = 0.85f), 0.92f to c.background, 1f to c.background)))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-            Text("MkdirCup", style = Au.type.display.copy(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold), color = c.text)
+            Text("DAPZ.DEV", style = Au.type.display.copy(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold), color = c.text)
+            Text(stringResource(R.string.look_developer), style = Au.type.small.copy(fontSize = 13.sp, fontWeight = FontWeight.Normal), color = c.muted)
         }
         Image(
             painterResource(R.drawable.dapz_avatar),
@@ -274,7 +280,7 @@ private fun centerCrop(view: TextureView, vw: Int, vh: Int) {
 }
 
 /**
- * "Dukung Veylune": the QRIS code on white (86 % of the width), "Nama merchant" / "DAPSTORE", a hint, outlined "Simpan
+ * "Dukung Auvalys": the QRIS code on white (86 % of the width), "Nama merchant" / "DAPSTORE", a hint, outlined "Simpan
  * QRIS" and filled "Bagikan", a small note; no close button. The screen is at full brightness while it is open.
  */
 @Composable
@@ -288,7 +294,7 @@ private fun SupportDialog(onDismiss: () -> Unit) {
         onDispose { window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = before ?: -1f } } }
     }
     // an iOS alert without buttons (a tap beside it or Back closes it)
-    com.veylune.music.ui.theme.IosAlert(stringResource(R.string.look_support_title), null, emptyList(), onDismiss) {
+    com.auvalys.music.ui.theme.IosAlert(stringResource(R.string.look_support_title), null, emptyList(), onDismiss) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth(0.86f).aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.White).padding(12.dp)) {
                 Image(painterResource(R.drawable.qris), stringResource(R.string.look_qris), modifier = Modifier.fillMaxSize())
@@ -344,16 +350,16 @@ private fun saveQris(context: Context): Boolean {
     if (Build.VERSION.SDK_INT < 29) return false
     val bitmap = qrisBitmap(context)
     val values = ContentValues().apply {
-        put(MediaStore.Images.Media.DISPLAY_NAME, "veylune_qris.png")
+        put(MediaStore.Images.Media.DISPLAY_NAME, "auvalys_qris.png")
         put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Veylune")
+        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Auvalys")
     }
     val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
     return context.contentResolver.openOutputStream(uri)?.use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } == true
 }
 
 private fun shareQris(context: Context) {
-    val file = File(context.cacheDir, "shared").apply { mkdirs() }.let { File(it, "veylune_qris.png") }
+    val file = File(context.cacheDir, "shared").apply { mkdirs() }.let { File(it, "auvalys_qris.png") }
     file.outputStream().use { qrisBitmap(context).compress(Bitmap.CompressFormat.PNG, 100, it) }
     val uri = FileProvider.getUriForFile(context, LookFileProvider.authority(context), file)
     val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
