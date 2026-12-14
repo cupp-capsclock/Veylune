@@ -1,0 +1,24 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: bash gradlew :app:assembleDebug
+      - run: mv app/build/outputs/apk/debug/*.apk Veylune.apk
+      - run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --verbose Veylune.apk
+          $BT/aapt dump badging Veylune.apk | head -5
+          ls -l Veylune.apk
+      - run: gh release create build-${{ github.run_number }} Veylune.apk --title "Veylune ${{ github.run_number }}" --notes "APK Veylune"
+        env:
+          GH_TOKEN: ${{ github.token }}
