@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.Veylune" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <!-- Android 12+ system splash: the page colour, no icon, 200 ms (the in-app splash follows) -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/splash_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@android:color/transparent</item>
+        <item name="android:windowSplashScreenAnimationDuration" tools:targetApi="31">200</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
+    </style>
+    <!-- page colours of the Neutral theme (light here, dark in values-night) so the first frame matches the app -->
+    <!-- Veylune splash (2.4.8): the system start window follows the phone's day/night (white here, black in values-night);
+         the in-app splash then continues in the colour of the app's theme (white, brown or black, ui/components/SplashLook),
+         which MainActivity also paints on the window before the first frame -->
+    <color name="splash_bg">#FFF5F6F8</color>
+    <color name="splash_ink">#FF0E1116</color>
+    <color name="window">#FFF5F6F8</color>
+    <color name="accent">#FF0E1116</color>
+</resources>
